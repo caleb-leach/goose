@@ -516,15 +516,8 @@ pub fn get_provider_template(provider_id: &str) -> Option<ProviderTemplate> {
                 .get_all_models_for_provider(provider_id)
                 .into_iter()
                 .map(|model| {
-                    // Extract just the model ID (without provider prefix)
-                    let model_id = model
-                        .id
-                        .strip_prefix(&format!("{}/", provider_id))
-                        .unwrap_or(&model.id)
-                        .to_string();
-
                     ModelTemplate {
-                        id: model_id,
+                        id: model.wire_id().to_string(),
                         name: model.name.clone(),
                         context_limit: model.limit.context,
                         capabilities: ModelCapabilities {
@@ -563,7 +556,7 @@ mod tests {
         category: ProviderSetupCategory,
         group: ProviderSetupGroup,
     ) -> ProviderMetadata {
-        ProviderMetadata::new(name, display_name, "", "", vec![], "", vec![]).with_setup(
+        ProviderMetadata::new(name, display_name, "", "", "", vec![]).with_setup(
             ProviderSetupMetadata::new(category, ProviderSetupMethod::ConfigFields, group),
         )
     }
@@ -607,7 +600,6 @@ mod tests {
             "Example",
             "",
             "",
-            vec![],
             "",
             vec![ConfigKey::new("EXAMPLE_TOKEN", true, true, None, true)],
         )
@@ -628,7 +620,6 @@ mod tests {
             "Example",
             "",
             "",
-            vec![],
             "",
             vec![ConfigKey::new("EXAMPLE_TOKEN", true, true, None, true)],
         )
